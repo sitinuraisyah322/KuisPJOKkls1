@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="id">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kuis Interaktif Kelas 1 SD</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+        body {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Comic Sans MS', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 800px;
+            background: white;
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            margin: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #ff6b6b;
+            font-size: 42px;
+            margin: 0 0 10px 0;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .header p {
+            color: #4ecdc4;
+            font-size: 22px;
+            margin: 0;
+        }
+
+        .welcome-screen {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .welcome-screen h2 {
+            color: #ff6b6b;
+            font-size: 32px;
+            margin-bottom: 20px;
+        }
+
+        .welcome-screen p {
+            color: #666;
+            font-size: 20px;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .start-button {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border: none;
+            padding: 20px 50px;
+            font-size: 24px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 8px 20px rgba(245, 87, 108, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .start-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(245, 87, 108, 0.6);
+        }
+
+        .quiz-content {
+            display: none;
+        }
+
+        .progress-bar {
+            background: #e0e0e0;
+            height: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #4ecdc4 0%, #44a08d 100%);
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+
+        .question-card {
+            background: #f8f9fa;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 3px solid #4ecdc4;
+        }
+
+        .question-number {
+            color: #ff6b6b;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .question-text {
+            color: #333;
+            font-size: 24px;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option-button {
+            background: white;
+            border: 3px solid #ddd;
+            padding: 20px;
+            border-radius: 15px;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: left;
+            color: #333;
+        }
+
+        .option-button:hover {
+            border-color: #4ecdc4;
+            transform: translateX(10px);
+            box-shadow: 0 5px 15px rgba(78, 205, 196, 0.3);
+        }
+
+        .option-button.selected {
+            background: #4ecdc4;
+            color: white;
+            border-color: #4ecdc4;
+        }
+
+        .option-button.correct {
+            background: #51cf66;
+            color: white;
+            border-color: #51cf66;
+        }
+
+        .option-button.incorrect {
+            background: #ff6b6b;
+            color: white;
+            border-color: #ff6b6b;
+        }
+
+        .option-button:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .explanation {
+            background: #fff3cd;
+            border: 3px solid #ffc107;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .explanation.show {
+            display: block;
+            animation: slideDown 0.5s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .explanation-title {
+            color: #ff6b6b;
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .explanation-text {
+            color: #666;
+            font-size: 18px;
+            line-height: 1.6;
+        }
+
+        .next-button {
+            background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 20px;
+            box-shadow: 0 5px 15px rgba(78, 205, 196, 0.4);
+            transition: transform 0.2s;
+            display: none;
+        }
+
+        .next-button.show {
+            display: inline-block;
+        }
+
+        .next-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(78, 205, 196, 0.6);
+        }
+
+        .result-screen {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .result-screen.show {
+            display: block;
+        }
+
+        .score-circle {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 30px;
+            box-shadow: 0 10px 30px rgba(245, 87, 108, 0.4);
+        }
+
+        .score-number {
+            font-size: 60px;
+            color: white;
+            font-weight: bold;
+        }
+
+        .score-label {
+            font-size: 20px;
+            color: white;
+        }
+
+        .result-message {
+            font-size: 28px;
+            color: #ff6b6b;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .result-detail {
+            font-size: 20px;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .restart-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 20px 50px;
+            font-size: 24px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 8px 20px rgba(118, 75, 162, 0.4);
+            transition: transform 0.2s;
+        }
+
+        .restart-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(118, 75, 162, 0.6);
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 32px;
+            }
+
+            .question-text {
+                font-size: 20px;
+            }
+
+            .option-button {
+                font-size: 18px;
+            }
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="container">
+   <div class="header">
+    <h1 id="quiz-title">🎯 Kuis Seru Kelas 1 SD 🎯</h1>
+    <p id="welcome-message">Ayo belajar sambil bermain!</p>
+   </div>
+   <div class="welcome-screen" id="welcomeScreen">
+    <h2>Selamat Datang! 🌟</h2>
+    <p>Halo adik-adik! Ayo kita belajar tentang PJOK! Ada 10 pertanyaan seru tentang gerak dasar, senam lantai, dan senam irama. Setiap jawaban akan dijelaskan supaya kamu makin pintar dan sehat! 💪✨</p><button class="start-button" onclick="startQuiz()">Mulai Kuis! 🚀</button>
+   </div>
+   <div class="quiz-content" id="quizContent">
+    <div class="progress-bar">
+     <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="question-card" id="questionCard">
+     <div class="question-number" id="questionNumber"></div>
+     <div class="question-text" id="questionText"></div>
+     <div class="options" id="optionsContainer"></div>
+     <div class="explanation" id="explanation">
+      <div class="explanation-title" id="explanationTitle"></div>
+      <div class="explanation-text" id="explanationText"></div>
+     </div><button class="next-button" id="nextButton" onclick="nextQuestion()">Lanjut →</button>
+    </div>
+   </div>
+   <div class="result-screen" id="resultScreen">
+    <div class="score-circle">
+     <div class="score-number" id="scoreNumber">
+      0
+     </div>
+     <div class="score-label">
+      dari 10
+     </div>
+    </div>
+    <div class="result-message" id="resultMessage"></div>
+    <div class="result-detail" id="resultDetail"></div><button class="restart-button" onclick="restartQuiz()">Main Lagi! 🔄</button>
+   </div>
+  </div>
+  <script>
+        const defaultConfig = {
+            quiz_title: "⚽ Kuis PJOK Kelas 1 SD ⚽",
+            welcome_message: "Ayo belajar gerak dasar dan senam!"
+        };
+
+        let config = defaultConfig;
+
+        const questions = [
+            {
+                question: "Gerakan berjalan dengan tubuh yang tegak dan pandangan lurus ke depan merupakan gerakan...",
+                options: ["Berjalan dengan tubuh tegak", "Berjalan dengan tumpuan pada tangan", "Berjalan dengan tubuh membungkuk"],
+                correct: 0,
+                explanation: "Benar sekali! Berjalan yang benar adalah dengan tubuh tegak dan pandangan lurus ke depan. Ini membuat kita berjalan dengan baik dan sehat! 🚶‍♂️"
+            },
+            {
+                question: "Lani berjalan dengan langkah kaki kanan ke depan dan ayunan tangan kiri ke depan. Ketika langkah kaki kiri ke depan maka ayunan tangan kiri ke...",
+                options: ["Depan", "Belakang", "Samping"],
+                correct: 1,
+                explanation: "Pintar! Ketika kaki kiri melangkah ke depan, maka tangan kiri berayun ke belakang. Ini disebut gerakan berlawanan yang membuat kita seimbang saat berjalan! 👏"
+            },
+            {
+                question: "Yang termasuk dalam gerakan manipulatif yaitu...",
+                options: ["Menangkap bola", "Berjalan dan berlari", "Meliukkan badan"],
+                correct: 0,
+                explanation: "Hebat! Menangkap bola adalah gerakan manipulatif. Gerakan manipulatif adalah gerakan yang menggunakan benda atau alat seperti bola. Contoh lainnya: melempar dan memukul bola! ⚽"
+            },
+            {
+                question: "Gerakan bertumpu adalah...",
+                options: ["Menggantung di palang", "Berdiri dengan satu atau dua kaki", "Berlari ke tempat lain"],
+                correct: 1,
+                explanation: "Benar! Gerakan bertumpu adalah gerakan berdiri dengan satu atau dua kaki. Tubuh kita ditopang oleh kaki. Ini melatih keseimbangan dan kekuatan kaki! 🦵"
+            },
+            {
+                question: "Gerakan bergantung adalah...",
+                options: ["Berdiri tegak", "Menggantung dengan tangan di palang", "Berlari cepat"],
+                correct: 1,
+                explanation: "Tepat sekali! Gerakan bergantung adalah menggantung dengan tangan di palang atau tiang. Ini melatih kekuatan tangan dan lengan kita! 💪"
+            },
+            {
+                question: "Gerakan dari satu tempat berlari ke tempat lainnya disebut gerakan...",
+                options: ["Bergantung", "Keseimbangan", "Berpindah"],
+                correct: 2,
+                explanation: "Bagus! Gerakan berpindah adalah gerakan dari satu tempat ke tempat lain. Contohnya: berjalan, berlari, melompat, dan meluncur. Ini membuat tubuh kita aktif bergerak! 🏃‍♀️"
+            },
+            {
+                question: "Saat melakukan langkah ke samping kanan dan kiri sesuai irama, posisi tangan berada di... tubuh.",
+                options: ["Samping", "Atas", "Belakang"],
+                correct: 0,
+                explanation: "Pintar! Saat melangkah ke samping kanan dan kiri, tangan berada di samping tubuh. Tangan bisa diayunkan atau direntangkan ke samping mengikuti irama musik! 🎵"
+            },
+            {
+                question: "Gerak lokomotor adalah gerak berpindah tempat. Contoh gerak lokomotor adalah...",
+                options: ["Berjalan dan berlari", "Memutar tangan", "Membungkuk"],
+                correct: 0,
+                explanation: "Benar sekali! Berjalan dan berlari adalah contoh gerak lokomotor karena kita berpindah dari satu tempat ke tempat lain. Gerak ini membuat tubuh kita bergerak aktif! 🚶‍♂️🏃‍♀️"
+            },
+            {
+                question: "Gerakan menirukan pesawat terbang adalah...",
+                options: ["Berdiri satu kaki dengan tangan direntangkan", "Berlari cepat", "Melompat tinggi"],
+                correct: 0,
+                explanation: "Hebat! Gerakan menirukan pesawat terbang adalah berdiri dengan satu kaki, kaki lain diangkat ke belakang, dan tangan direntangkan seperti sayap pesawat. Ini melatih keseimbangan! ✈️"
+            },
+            {
+                question: "Gerakan meliuk seperti pohon tertiup angin adalah gerakan...",
+                options: ["Melompat", "Meliukkan badan ke kanan dan kiri", "Berlari"],
+                correct: 1,
+                explanation: "Pintar sekali! Gerakan meliuk seperti pohon tertiup angin adalah meliukkan badan ke kanan dan kiri atau ke depan dan belakang. Ini adalah gerakan berirama yang indah! 🌳"
+            },
+            {
+                question: "Melangkah ke depan dengan kaki secara perlahan dan disertai dengan ayunan tangan secara bergantian disebut dengan gerak...",
+                options: ["Berjalan", "Berlari", "Melompat"],
+                correct: 0,
+                explanation: "Benar! Melangkah ke depan secara perlahan dengan ayunan tangan bergantian disebut gerak berjalan. Ini adalah gerak dasar yang paling sering kita lakukan setiap hari! 🚶"
+            },
+            {
+                question: "Berlari dengan langkah kaki yang cepat dan disertai ayunan...",
+                options: ["Kepala", "Tangan", "Badan"],
+                correct: 1,
+                explanation: "Tepat! Berlari dilakukan dengan langkah kaki yang cepat dan disertai ayunan tangan. Ayunan tangan membantu kita berlari lebih cepat dan seimbang! 🏃‍♂️"
+            },
+            {
+                question: "Gerak berpindah bermanfaat agar anggota badan tetap...",
+                options: ["Diam", "Sehat dan kuat", "Lemah"],
+                correct: 1,
+                explanation: "Bagus sekali! Gerak berpindah bermanfaat agar anggota badan tetap sehat dan kuat. Dengan bergerak, otot dan tulang kita menjadi kuat dan tubuh kita sehat! 💪"
+            },
+            {
+                question: "Bentuk gerakan permainan kasti adalah...",
+                options: ["Menangkap bola", "Berenang", "Bersepeda"],
+                correct: 0,
+                explanation: "Benar! Dalam permainan kasti ada gerakan menangkap bola, melempar bola, dan memukul bola. Ini adalah permainan yang seru dan melatih kerjasama tim! ⚾"
+            },
+            {
+                question: "Pada permainan estafet bola, regu pemenang adalah yang...",
+                options: ["Bola jatuh", "Bola tidak berurutan", "Bola berpindah cepat sampai orang paling belakang"],
+                correct: 2,
+                explanation: "Pintar! Regu pemenang adalah yang bisa memindahkan bola dengan cepat dan tepat sampai ke orang paling belakang. Kerjasama tim sangat penting dalam permainan ini! 🏆"
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let answered = false;
+
+        async function onConfigChange(config) {
+            document.getElementById('quiz-title').textContent = config.quiz_title || defaultConfig.quiz_title;
+            document.getElementById('welcome-message').textContent = config.welcome_message || defaultConfig.welcome_message;
+        }
+
+        function mapToCapabilities(config) {
+            return {
+                recolorables: [],
+                borderables: [],
+                fontEditable: undefined,
+                fontSizeable: undefined
+            };
+        }
+
+        function mapToEditPanelValues(config) {
+            return new Map([
+                ["quiz_title", config.quiz_title || defaultConfig.quiz_title],
+                ["welcome_message", config.welcome_message || defaultConfig.welcome_message]
+            ]);
+        }
+
+        if (window.elementSdk) {
+            window.elementSdk.init({
+                defaultConfig,
+                onConfigChange,
+                mapToCapabilities,
+                mapToEditPanelValues
+            });
+            config = window.elementSdk.config;
+        }
+
+        // Initialize display
+        onConfigChange(config);
+
+        function startQuiz() {
+            document.getElementById('welcomeScreen').style.display = 'none';
+            document.getElementById('quizContent').style.display = 'block';
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            answered = false;
+            const q = questions[currentQuestion];
+            
+            document.getElementById('questionNumber').textContent = `Pertanyaan ${currentQuestion + 1} dari ${questions.length}`;
+            document.getElementById('questionText').textContent = q.question;
+            
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            
+            q.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.className = 'option-button';
+                button.textContent = option;
+                button.onclick = () => selectAnswer(index);
+                optionsContainer.appendChild(button);
+            });
+            
+            document.getElementById('explanation').classList.remove('show');
+            document.getElementById('nextButton').classList.remove('show');
+            
+            updateProgress();
+        }
+
+        function selectAnswer(selectedIndex) {
+            if (answered) return;
+            
+            answered = true;
+            const q = questions[currentQuestion];
+            const buttons = document.querySelectorAll('.option-button');
+            
+            buttons.forEach((button, index) => {
+                button.disabled = true;
+                if (index === q.correct) {
+                    button.classList.add('correct');
+                } else if (index === selectedIndex) {
+                    button.classList.add('incorrect');
+                }
+            });
+            
+            if (selectedIndex === q.correct) {
+                score++;
+                document.getElementById('explanationTitle').innerHTML = '🎉 Jawaban Benar!';
+            } else {
+                document.getElementById('explanationTitle').innerHTML = '💡 Jawaban yang Benar:';
+            }
+            
+            document.getElementById('explanationText').textContent = q.explanation;
+            document.getElementById('explanation').classList.add('show');
+            document.getElementById('nextButton').classList.add('show');
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            
+            if (currentQuestion < questions.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function showResults() {
+            document.getElementById('quizContent').style.display = 'none';
+            document.getElementById('resultScreen').classList.add('show');
+            document.getElementById('scoreNumber').textContent = score;
+            
+            let message = '';
+            let detail = '';
+            
+            if (score === 10) {
+                message = '🌟 SEMPURNA! 🌟';
+                detail = 'Luar biasa! Kamu menjawab semua pertanyaan dengan benar! Kamu sangat pintar! 🎊';
+            } else if (score >= 7) {
+                message = '🎉 HEBAT SEKALI! 🎉';
+                detail = 'Bagus banget! Kamu sudah menjawab banyak pertanyaan dengan benar! Terus belajar ya! 👏';
+            } else if (score >= 5) {
+                message = '😊 BAGUS! 😊';
+                detail = 'Lumayan bagus! Kamu sudah berusaha dengan baik. Ayo belajar lagi supaya makin pintar! 💪';
+            } else {
+                message = '🌈 TETAP SEMANGAT! 🌈';
+                detail = 'Tidak apa-apa! Yang penting kamu sudah berani mencoba. Ayo main lagi dan belajar lebih banyak! 🚀';
+            }
+            
+            document.getElementById('resultMessage').textContent = message;
+            document.getElementById('resultDetail').textContent = detail;
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            document.getElementById('resultScreen').classList.remove('show');
+            document.getElementById('welcomeScreen').style.display = 'block';
+        }
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'99c981565638ce49',t:'MTc2MjgxOTE4My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
